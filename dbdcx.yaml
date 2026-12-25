@@ -2,7 +2,7 @@ name: usgs
 title: "USGS: Earthquakes"
 description: >
   The earthquakes of the ComCat catalog worldwide, by time, magnitude and area, from the U.S. Geological Survey.
-version: 0.0.1
+version: 0.0.2
 logo:
   light_theme: logo/light.svg
   dark_theme: logo/dark.svg
