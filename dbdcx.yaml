@@ -1,0 +1,51 @@
+name: usgs
+title: "USGS: Earthquakes"
+description: >
+  The earthquakes of the ComCat catalog worldwide, by time, magnitude and area, from the U.S. Geological Survey.
+version: 0.0.1
+logo:
+  light_theme: logo/light.svg
+  dark_theme: logo/dark.svg
+  monochrome: logo/monochrome.svg
+
+functions:
+  - name: usgs_earthquakes
+    kind: table
+    description: "USGS earthquake catalog."
+    parameters:
+      - name: starttime
+        type: varchar
+      - name: endtime
+        type: varchar
+        optional: true
+      - name: minmagnitude
+        type: double
+        optional: true
+      - name: maxmagnitude
+        type: double
+        optional: true
+      - name: minlatitude
+        type: double
+        optional: true
+      - name: maxlatitude
+        type: double
+        optional: true
+      - name: minlongitude
+        type: double
+        optional: true
+      - name: maxlongitude
+        type: double
+        optional: true
+      - name: limit
+        type: bigint
+        optional: true
+
+examples:
+  - title: "USGS earthquake catalog"
+    description: The first 10 rows.
+    function: usgs_earthquakes
+    statements:
+      - |
+        SELECT *
+        FROM usgs_earthquakes('2024-01-01', endtime => '2024-01-08', minmagnitude => 5)
+        LIMIT 10

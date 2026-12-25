@@ -1,0 +1,67 @@
+load("@dbdcx//bazel:defs.bzl", "clippy_test", "dbdcx_hyper_test", "dbdcx_rust", "rustfmt_test")
+load("@rules_rust//rust:defs.bzl", "rust_library", "rust_test")
+
+exports_files([
+    "Cargo.lock",
+    "rustfmt.toml",
+])
+
+DEPS = [
+    "@crates//:serde",
+    "@crates//:serde_json",
+]
+
+# The extension: usgs.wasm
+dbdcx_rust(
+    name = "usgs",
+    srcs = glob(["src/**/*.rs"]),
+    logos = glob(["logo/*.svg"]),
+    # Answers and columns stay in memory. Hosts can give less
+    max_memory_bytes = 512 * 1024 * 1024,
+    deps = DEPS,
+)
+
+# The extension on dbdcx-driver, which answers its requests
+rust_test(
+    name = "read_test",
+    srcs = ["tests/read.rs"],
+    crate_root = "tests/read.rs",
+    data = [":usgs"] + glob(["tests/answers/*"]),
+    env = {"EXTENSION_WASM": "$(rootpath :usgs)"},
+    deps = [
+        "@dbdcx//packages/dbdcx-driver:dbdcx_driver",
+        "@dbdcx//packages/dbdcx-rust:dbdcx",
+    ],
+)
+
+# SQL on the extension in Hyper: hyper_test_chromium
+dbdcx_hyper_test(
+    name = "hyper_test",
+    srcs = glob(["tests/hyper/*.test"]),
+    extension = ":usgs",
+)
+
+# Not the default `**`, which follows the bazel-* links at the root
+rustfmt_test(srcs = glob([
+    "src/**/*.rs",
+    "tests/**/*.rs",
+]))
+
+# The sources as a native library, only for the unit tests and clippy
+rust_library(
+    name = "usgs_native",
+    testonly = True,
+    srcs = glob(["src/**/*.rs"]),
+    deps = DEPS + ["@dbdcx//packages/dbdcx-rust:dbdcx"],
+)
+
+rust_test(
+    name = "unit_test",
+    crate = ":usgs_native",
+)
+
+clippy_test(deps = [
+    ":usgs_native",
+    ":read_test",
+    ":unit_test",
+])

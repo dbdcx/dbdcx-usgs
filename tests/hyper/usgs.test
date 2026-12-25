@@ -1,0 +1,5 @@
+# Hyper knows the columns of every function. No row is asked for, so no request is sent
+query N
+SELECT count(*) FROM (SELECT * FROM usgs_earthquakes('2024-01-01', endtime => '2024-01-08', minmagnitude => 5) LIMIT 0)
+----
+0

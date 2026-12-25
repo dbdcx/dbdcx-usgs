@@ -1,0 +1,77 @@
+{
+ "type": "FeatureCollection",
+ "features": [
+  {
+   "type": "Feature",
+   "properties": {
+    "mag": 5.1,
+    "place": "77 km ESE of Fangale’ounga, Tonga",
+    "time": 1704663665926,
+    "updated": 1710020403040,
+    "tz": null,
+    "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000m2di",
+    "detail": "https://earthquake.usgs.gov/fdsnws/event/1/query?eventid=us6000m2di&format=geojson",
+    "felt": null,
+    "cdi": null,
+    "mmi": null,
+    "alert": null,
+    "status": "reviewed",
+    "tsunami": 0,
+    "sig": 400,
+    "net": "us",
+    "code": "6000m2di",
+    "ids": ",us6000m2di,",
+    "sources": ",us,",
+    "types": ",moment-tensor,origin,phase-data,",
+    "nst": 150,
+    "dmin": 1.332,
+    "rms": 0.75,
+    "gap": 44,
+    "magType": "mww",
+    "type": "earthquake",
+    "title": "M 5.1 - 77 km ESE of Fangale’ounga, Tonga"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [-173.6129, -19.936, 10]
+   },
+   "id": "us6000m2di"
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "mag": 5.5,
+    "place": "Balleny Islands region",
+    "time": 1704657607311,
+    "updated": 1710020402040,
+    "tz": null,
+    "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000m2d7",
+    "detail": "https://earthquake.usgs.gov/fdsnws/event/1/query?eventid=us6000m2d7&format=geojson",
+    "felt": null,
+    "cdi": null,
+    "mmi": 0,
+    "alert": "green",
+    "status": "reviewed",
+    "tsunami": 0,
+    "sig": 465,
+    "net": "us",
+    "code": "6000m2d7",
+    "ids": ",us6000m2d7,",
+    "sources": ",us,",
+    "types": ",losspager,moment-tensor,origin,phase-data,shakemap,",
+    "nst": 34,
+    "dmin": 8.533,
+    "rms": 0.5,
+    "gap": 120,
+    "magType": "mww",
+    "type": "earthquake",
+    "title": "M 5.5 - Balleny Islands region"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [165.3253, -62.3294, 10]
+   },
+   "id": "us6000m2d7"
+  }
+ ]
+}
