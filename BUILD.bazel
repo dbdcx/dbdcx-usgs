@@ -7,7 +7,6 @@ exports_files([
 ])
 
 DEPS = [
-    "@crates//:serde",
     "@crates//:serde_json",
 ]
 

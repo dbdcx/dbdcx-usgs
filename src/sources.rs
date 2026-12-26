@@ -23,7 +23,6 @@ impl Source for Earthquakes {
         ("url", Type::Varchar),
         ("geometry", Type::Geometry),
     ];
-    const RECORDS: &'static [&'static str] = &["features"];
 
     fn url(call: &Metadata) -> Result<Url, Error> {
         Ok(Url::new("https://earthquake.usgs.gov/fdsnws/event/1/query")
