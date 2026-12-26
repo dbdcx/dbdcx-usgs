@@ -15,30 +15,39 @@ functions:
     parameters:
       - name: starttime
         type: timestamptz
+        description: The first time, e.g. 2024-01-01.
       - name: endtime
         type: timestamptz
         optional: true
+        description: The last time. Without it, now.
       - name: minmagnitude
         type: double
         optional: true
+        description: The smallest magnitude, e.g. 4.5. Without it, all.
       - name: maxmagnitude
         type: double
         optional: true
+        description: The largest magnitude. Without it, all.
       - name: minlatitude
         type: double
         optional: true
+        description: The southern end of the area in degrees, from -90 to 90. Without it, -90.
       - name: maxlatitude
         type: double
         optional: true
+        description: The northern end of the area in degrees, from -90 to 90. Without it, 90.
       - name: minlongitude
         type: double
         optional: true
+        description: The western end of the area in degrees. Without it, -180.
       - name: maxlongitude
         type: double
         optional: true
+        description: The eastern end of the area in degrees. Without it, 180.
       - name: limit
         type: bigint
         optional: true
+        description: The most earthquakes to return, at most 20000. Without it, 20000.
 
 examples:
   - title: "USGS earthquake catalog"
