@@ -14,9 +14,9 @@ functions:
     description: "USGS earthquake catalog."
     parameters:
       - name: starttime
-        type: varchar
+        type: timestamptz
       - name: endtime
-        type: varchar
+        type: timestamptz
         optional: true
       - name: minmagnitude
         type: double

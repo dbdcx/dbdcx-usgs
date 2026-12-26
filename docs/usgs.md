@@ -15,8 +15,6 @@ Geometries are WKT. SQL casts them: `geometry::geography`.
 
 A value that does not have the type of its column is NULL.
 
-Times are as the source has them, many in milliseconds since 1970.
-
 ## Access
 
 The host has to grant the functions the origin `https://earthquake.usgs.gov`. In a browser the source also has to allow requests from other origins (CORS).
@@ -33,8 +31,8 @@ SELECT * FROM usgs_earthquakes('2024-01-01', endtime => '2024-01-08', minmagnitu
 
 | Argument | Type | Default | |
 | --- | --- | --- | --- |
-| `starttime` | varchar | required | ISO date or time, e.g. 2024-01-01 |
-| `endtime` | varchar |  | defaults to now |
+| `starttime` | timestamp with time zone | required | first time, e.g. 2024-01-01 |
+| `endtime` | timestamp with time zone | now | last time |
 | `minmagnitude` | double |  |  |
 | `maxmagnitude` | double |  |  |
 | `minlatitude` | double |  |  |
@@ -49,8 +47,8 @@ SELECT * FROM usgs_earthquakes('2024-01-01', endtime => '2024-01-08', minmagnitu
 | `mag` | double | Magnitude of the event, the USGS preferred (official) estimate; typically -1.0 to 10.0. See magType. |
 | `magType` | varchar | Method used to calculate the preferred magnitude, e.g. Md, Ml, Ms, Mw, Me, Mi, Mb, MLg. |
 | `place` | varchar | Text description of the named region near the event: a nearby city or a Flinn-Engdahl region name. |
-| `time` | bigint | origin time, ms since epoch |
-| `updated` | bigint | Time the event was most recently updated, in milliseconds since the Unix epoch (UTC). |
+| `time` | timestamp with time zone | origin time |
+| `updated` | timestamp with time zone | Time the event was most recently updated. |
 | `tsunami` | bigint | 1 for large events in oceanic regions (the event page links to NOAA tsunami information), 0 otherwise. Does not mean a tsunami occurred. |
 | `sig` | bigint | significance 0-1000 |
 | `url` | varchar | Link to the USGS event page. |

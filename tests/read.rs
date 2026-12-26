@@ -2,11 +2,11 @@
 //! the first two records of a real answer.
 
 use std::cell::RefCell;
-use std::sync::LazyLock;
+use std::sync::{Arc, LazyLock};
 
 use dbdcx::arrow_array::cast::AsArray;
-use dbdcx::arrow_array::types::Int64Type;
-use dbdcx::arrow_array::{Array, RecordBatch};
+use dbdcx::arrow_array::types::{ArrowTimestampType, Int64Type, TimestampMicrosecondType};
+use dbdcx::arrow_array::{Array, RecordBatch, TimestampMicrosecondArray};
 use dbdcx::arrow_schema::DataType;
 use dbdcx_driver::{Argument, Call, Extension, Host, HttpRequest, HttpResponse, Kind, Output, Result};
 
@@ -50,8 +50,12 @@ fn file(name: &str) -> Vec<u8> {
     std::fs::read(format!("tests/answers/{name}")).unwrap()
 }
 
-fn text(text: &str) -> Argument {
-    Argument::Text(text.into())
+/// A time in UTC.
+fn time(text: &str) -> Argument {
+    let time = TimestampMicrosecondType::from_naive_datetime(text.parse().unwrap(), None);
+    Argument::Constant(Arc::new(
+        TimestampMicrosecondArray::from(vec![time]).with_timezone("Utc"),
+    ))
 }
 
 fn run(function: &str, arguments: impl Into<Vec<Argument>>, host: &dyn Host) -> Result<Output> {
@@ -78,6 +82,11 @@ fn column(output: &Output, name: &str) -> Vec<String> {
             .clone();
         let value = move |row| match column.data_type() {
             _ if column.is_null(row) => "NULL".to_owned(),
+            DataType::Timestamp(_, _) => column
+                .as_primitive::<TimestampMicrosecondType>()
+                .value_as_datetime(row)
+                .unwrap()
+                .to_string(),
             DataType::Int64 => column.as_primitive::<Int64Type>().value(row).to_string(),
             _ => column.as_string::<i32>().value(row).to_owned(),
         };
@@ -106,7 +115,11 @@ fn reads(function: &str, arguments: impl Into<Vec<Argument>>, url: &str, answer:
 fn reads_usgs_earthquakes() {
     reads(
         "usgs_earthquakes",
-        [text("2024-01-01"), text("2024-01-08"), Argument::Float(5.0)],
+        [
+            time("2024-01-01T00:00:00"),
+            time("2024-01-08T00:00:00"),
+            Argument::Float(5.0),
+        ],
         "https://earthquake.usgs.gov/fdsnws/event/1/query",
         "usgs_earthquakes.json",
         &[
@@ -115,7 +128,7 @@ fn reads_usgs_earthquakes() {
                 "place",
                 &["77 km ESE of Fangale’ounga, Tonga", "Balleny Islands region"],
             ),
-            ("time", &["1704663665926", "1704657607311"]),
+            ("time", &["2024-01-07 21:41:05.926", "2024-01-07 20:00:07.311"]),
         ],
     );
 }
@@ -128,14 +141,22 @@ fn retries_when_the_server_fails() {
     });
     run(
         "usgs_earthquakes",
-        [text("2024-01-01"), text("2024-01-08"), Argument::Float(5.0)],
+        [
+            time("2024-01-01T00:00:00"),
+            time("2024-01-08T00:00:00"),
+            Argument::Float(5.0),
+        ],
         &source,
     )
     .unwrap();
     let source = Source::new(|_, _| respond(503, "busy"));
     let message = error(
         "usgs_earthquakes",
-        [text("2024-01-01"), text("2024-01-08"), Argument::Float(5.0)],
+        [
+            time("2024-01-01T00:00:00"),
+            time("2024-01-08T00:00:00"),
+            Argument::Float(5.0),
+        ],
         &source,
     );
     assert!(message.contains("HTTP 503") && message.contains("busy"), "{message}");
@@ -144,7 +165,11 @@ fn retries_when_the_server_fails() {
     assert!(
         error(
             "usgs_earthquakes",
-            [text("2024-01-01"), text("2024-01-08"), Argument::Float(5.0)],
+            [
+                time("2024-01-01T00:00:00"),
+                time("2024-01-08T00:00:00"),
+                Argument::Float(5.0)
+            ],
             &source
         )
         .contains("HTTP 404")
